@@ -16,7 +16,7 @@ For å få tilgang til alle dependencies må man generere en personal access-tok
 
 ### Demo mode med mock data
 
-Kopier `.env.demo` til `.env.local` og kjør `pnpm dev`. Demo-modus er tilgjengelig på http://localhost:3000/demo
+Kopier `.env.demo` til `.env.local` og kjør `pnpm dev`. Demo-modus er tilgjengelig på http://localhost:3001/demo
 
 På forsiden i demo-modus kan du velge om brukeren har sendt inn en søknad tidligere (for tiltaket «Avklaring hos
 Testarrangør D»). Valget lagres i cookien `demo-tidligere-soknad`.
@@ -35,11 +35,11 @@ uten at authserveren kjører. Da er postgres den eneste eksterne avhengigheten i
     ```sh
     BRUK_LOKAL_FAKE_TOKEN=true pnpm dev
     ```
-3. :rocket: Gå på http://localhost:3000
+3. :rocket: Gå på http://localhost:3001
 
 Frontenden hopper da over ID-porten-validering og TokenX-vekslingen, og sender fake-tokenet videre til søknads-APIet.
 Til forskjell fra demo-modus over, som kjører helt uten backend, snakker frontenden her med et ekte API — det er kun
-autentiseringen som er faket. `TILTAKSPENGER_SOKNAD_API_URL` må peke på det lokale APIet (`http://localhost:8080`).
+autentiseringen som er faket. `TILTAKSPENGER_SOKNAD_API_URL` må peke på det lokale APIet (`http://localhost:8086`).
 
 Miljøvariabler (dokumentert i `.env-template`, samme navn og oppførsel som i `tiltakspenger-saksbehandling`):
 
