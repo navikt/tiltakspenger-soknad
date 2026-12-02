@@ -35,7 +35,7 @@ uten at authserveren kjører. Da er postgres den eneste eksterne avhengigheten i
     ```sh
     BRUK_LOKAL_FAKE_TOKEN=true pnpm dev
     ```
-3. :rocket: Gå på http://localhost:3000 (ikke via Wonderwall på 2222 — den er ikke i bruk her)
+3. :rocket: Gå på http://localhost:3000
 
 Frontenden hopper da over ID-porten-validering og TokenX-vekslingen, og sender fake-tokenet videre til søknads-APIet.
 Til forskjell fra demo-modus over, som kjører helt uten backend, snakker frontenden her med et ekte API — det er kun
@@ -46,27 +46,6 @@ Miljøvariabler (dokumentert i `.env-template`, samme navn og oppførsel som i `
 - `BRUK_LOKAL_FAKE_TOKEN` — `true` slår på fake token. Virker kun utenfor Nais (`NAIS_CLUSTER_NAME` uspesifisert eller
   `localhost`), altså aldri i dev eller prod.
 - `LOKAL_FAKE_TOKEN` — tokenet som sendes til søknads-APIet. Valgfri, default `TokenMcTokenface`.
-
-### Med hele verdikjeden
-
-**Obs!** Mulig dette ikke fungerer akkurat nå..
-
-1. Opprett en `.env.local` fil på rot av repoet - og kopier innholdet fra `.env-template`
-
-2. Legg til følgende innhold i hosts-filen på `/etc/hosts` (Om man bruker mac):
-    ```
-    127.0.0.1 host.docker.internal
-    ```
-3. Opprett en fil på pathen `./docker-compose/.env` og legg inn en miljøvariabel:
-    ```
-    WONDERWALL_OPENID_CLIENT_JWK=<generert JWK>
-    ```
-4. Start docker-compose oppsettet i `./docker-compose` med f.eks. `docker compose up --build -d`
-5. Kjør opp frontend med `pnpm dev` på rot av repoet
-6. :rocket: Gå på localhost:2222 (dette gjør at man treffer Wonderwall)
-
-README-fila i repoet [tiltakspenger-soknad-api](https://github.com/navikt/tiltakspenger-soknad-api) har også instruksjoner
-på hvordan man kan kjøre opp søknads-APIet fra IntelliJ.
 
 ---
 
