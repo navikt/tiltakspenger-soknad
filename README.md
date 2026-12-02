@@ -65,10 +65,6 @@ Miljøvariabler (dokumentert i `.env-template`, samme navn og oppførsel som i `
 5. Kjør opp frontend med `pnpm dev` på rot av repoet
 6. :rocket: Gå på localhost:2222 (dette gjør at man treffer Wonderwall)
 
-Meta-repoet til team tiltakspenger har et oppsett for å kjøre opp søknads-APIet og øvrig verdikjede som søknaden bruker,
-med mockup av data og autentisering til utviklingsmiljø. Ved bruk av dette oppsettet kan man hoppe over steg (3) og (4) i
-guiden over. Følg instruksjoner i [README](https://github.com/navikt/tiltakspenger) på meta-repoet.
-
 README-fila i repoet [tiltakspenger-soknad-api](https://github.com/navikt/tiltakspenger-soknad-api) har også instruksjoner
 på hvordan man kan kjøre opp søknads-APIet fra IntelliJ.
 
