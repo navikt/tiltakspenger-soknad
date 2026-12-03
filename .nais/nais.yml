@@ -6,7 +6,9 @@ metadata:
   labels:
     team: tpts
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    # Søknaden og alle vedleggene sendes i én POST, og vedleggGrenser.ts tillater 50 MB vedlegg til sammen (47,7 MiB).
+    # 60 MiB gir plass til søknaden og overhead i multipart.
+    nginx.ingress.kubernetes.io/proxy-body-size: "60m"
 spec:
   image: {{ image }}
   port: 3000
