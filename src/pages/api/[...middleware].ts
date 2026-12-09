@@ -89,7 +89,7 @@ const middlewareDemo = async (request: NextApiRequest, response: NextApiResponse
         const resultat = mottaDemosøknad(request.cookies, await lesInnsendteSvar(request));
         if (resultat.type === 'utenEndringer') {
             const body: SøknadUtenEndringerResponse = {
-                kode: 'SØKNAD_UTEN_ENDRINGER',
+                kode: 'søknad_uten_endringer',
                 mottatt: resultat.mottatt,
                 melding: 'Søknaden har de samme svarene som en søknad vi allerede har mottatt.',
             };
