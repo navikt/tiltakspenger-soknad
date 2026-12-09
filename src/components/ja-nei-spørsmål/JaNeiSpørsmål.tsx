@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { Controller, FieldError, FieldErrors, get, useFormContext } from 'react-hook-form';
 import { Radio, RadioGroup, ReadMore } from '@navikt/ds-react';
 import { Hjelpetekst } from '@/types/Hjelpetekst';
 import { ValidatorFunction } from '@/types/ValidatorFunction';
@@ -37,7 +37,7 @@ export default function JaNeiSpørsmål({
     afterOnChange,
 }: JaNeiSpørsmålProps) {
     const { control, formState } = useFormContext();
-    const errorMessage = get(formState.errors, name)?.message;
+    const errorMessage = get<FieldErrors, FieldError | undefined>(formState.errors, name)?.message;
     const errorObject = errorMessage ? { error: <>{errorMessage}</> } : {};
     return (
         <Controller

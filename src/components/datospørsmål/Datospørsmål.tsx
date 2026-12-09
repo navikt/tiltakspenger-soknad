@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { Controller, FieldError, FieldErrors, get, useFormContext } from 'react-hook-form';
 import { Label, ReadMore } from '@navikt/ds-react';
 import Datovelger from '@/components/datovelger/Datovelger';
 import { ValidatorFunction } from '@/types/ValidatorFunction';
@@ -62,7 +62,7 @@ export default function Datospørsmål({
     legend,
 }: DatospørsmålProps) {
     const { control, formState } = useFormContext();
-    const errorMessage = get(formState.errors, name)?.message;
+    const errorMessage = get<FieldErrors, FieldError | undefined>(formState.errors, name)?.message;
     return (
         <div className={styles.datospørsmål}>
             {legend && <Label>{legend}</Label>}

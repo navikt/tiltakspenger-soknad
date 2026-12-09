@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { Controller, FieldError, FieldErrors, get, useFormContext } from 'react-hook-form';
 import { Fieldset, ReadMore } from '@navikt/ds-react';
 import Periodevelger from '@/components/datovelger/Periodevelger';
 import { ValidatorFunction } from '@/types/ValidatorFunction';
@@ -41,7 +41,7 @@ export default function Periodespørsmål({
     disabledFra,
 }: PeriodespørsmålProps) {
     const { control, formState, getValues } = useFormContext();
-    const errorMessage = get(formState.errors, name)?.message;
+    const errorMessage = get<FieldErrors, FieldError | undefined>(formState.errors, name)?.message;
     return (
         // Fra og Til hører sammen, og uten fieldset står feltene igjen med bare «Fra»/«Til» for
         // skjermlesere — flere perioder på samme side blir da umulige å skille fra hverandre.

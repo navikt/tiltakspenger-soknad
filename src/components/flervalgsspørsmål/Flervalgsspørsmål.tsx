@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { Controller, FieldError, FieldErrors, get, useFormContext } from 'react-hook-form';
 import { Radio, RadioGroup, ReadMore, Tag } from '@navikt/ds-react';
 import { ValidatorFunction } from '@/types/ValidatorFunction';
 import { Hjelpetekst } from '@/types/Hjelpetekst';
@@ -29,7 +29,7 @@ export default function Flervalgsspørsmål({
     afterOnChange,
 }: FlervalgsspørsmålProps) {
     const { control, formState } = useFormContext();
-    const errorMessage = get(formState.errors, name)?.message;
+    const errorMessage = get<FieldErrors, FieldError | undefined>(formState.errors, name)?.message;
     return (
         <Controller
             name={name}

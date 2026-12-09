@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { Controller, FieldError, FieldErrors, get, useFormContext } from 'react-hook-form';
 import { ConfirmationPanel } from '@navikt/ds-react';
 
 interface BekreftelsesspørsmålProps {
@@ -18,7 +18,7 @@ export default function Bekreftelsesspørsmål({
     className,
 }: BekreftelsesspørsmålProps) {
     const { control, formState } = useFormContext();
-    const errorMessage = get(formState.errors, name)?.message;
+    const errorMessage = get<FieldErrors, FieldError | undefined>(formState.errors, name)?.message;
     const errorObject = errorMessage ? { error: <>{errorMessage}</> } : {};
     return (
         <Controller
