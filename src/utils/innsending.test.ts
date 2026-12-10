@@ -88,14 +88,11 @@ describe('tolkInnsendingssvar', () => {
         });
     });
 
-    test.each(['søknad_uten_endringer', 'SØKNAD_UTEN_ENDRINGER'])(
-        '409 for søknad uten endringer (%s) gir når vi mottok den forrige',
-        async (kode) => {
-            const svar = json(409, { kode, mottatt: '2024-12-15T12:30:00', melding: 'm' });
+    test('409 for søknad uten endringer gir når vi mottok den forrige', async () => {
+        const svar = json(409, { kode: 'søknad_uten_endringer', mottatt: '2024-12-15T12:30:00', melding: 'm' });
 
-            expect(await tolkInnsendingssvar(svar)).toEqual({ type: 'utenEndringer', mottatt: '2024-12-15T12:30:00' });
-        },
-    );
+        expect(await tolkInnsendingssvar(svar)).toEqual({ type: 'utenEndringer', mottatt: '2024-12-15T12:30:00' });
+    });
 
     test.each([
         ['409 uten kjent kode', json(409, { error: 'noe annet' })],

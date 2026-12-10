@@ -40,7 +40,7 @@ export async function tolkInnsendingssvar(response: Response): Promise<Innsendin
     }
     if (response.status === 409) {
         const body: Partial<SøknadUtenEndringerResponse> = await response.json().catch(() => ({}));
-        if ((body.kode === 'søknad_uten_endringer' || body.kode === 'SØKNAD_UTEN_ENDRINGER') && body.mottatt) {
+        if (body.kode === 'søknad_uten_endringer' && body.mottatt) {
             return { type: 'utenEndringer', mottatt: body.mottatt };
         }
     }
