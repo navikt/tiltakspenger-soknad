@@ -18,7 +18,7 @@ const manueltBarn: Barn = {
 const personalia: Personalia = {
     fornavn: 'Test',
     etternavn: 'Testesen',
-    fødselsnummer: '01019012345',
+    fødselsnummer: '123',
     harFylt18År: true,
     barn: [],
 };
@@ -94,7 +94,55 @@ describe('tolkInnsendingssvar', () => {
         expect(await tolkInnsendingssvar(svar)).toEqual({ type: 'utenEndringer', mottatt: '2024-12-15T12:30:00' });
     });
 
+    test('400 med ugyldige_vedlegg og én linje gir vedleggsfeil', async () => {
+        const svar = json(400, { kode: 'ugyldige_vedlegg', melding: 'Filen dokument.pdf er ugyldig.' });
+
+        expect(await tolkInnsendingssvar(svar)).toEqual({
+            type: 'vedleggsfeil',
+            meldinger: ['Filen dokument.pdf er ugyldig.'],
+        });
+    });
+
+    test('400 med ugyldige_vedlegg og flere linjer deler, trimmer og fjerner tomme linjer', async () => {
+        const svar = json(400, {
+            kode: 'ugyldige_vedlegg',
+            melding: '  Filen a.pdf er for stor.  \n\n  Filen b.pdf er passordbeskyttet.\n   ',
+        });
+
+        expect(await tolkInnsendingssvar(svar)).toEqual({
+            type: 'vedleggsfeil',
+            meldinger: ['Filen a.pdf er for stor.', 'Filen b.pdf er passordbeskyttet.'],
+        });
+    });
+
+    test('400 med ugyldige_vedlegg dedupliserer like linjer', async () => {
+        const svar = json(400, {
+            kode: 'ugyldige_vedlegg',
+            melding: 'Filen a.pdf er for stor.\nFilen a.pdf er for stor.',
+        });
+
+        expect(await tolkInnsendingssvar(svar)).toEqual({
+            type: 'vedleggsfeil',
+            meldinger: ['Filen a.pdf er for stor.'],
+        });
+    });
+
+    test('400 med skadevare_funnet gir vedleggsfeil', async () => {
+        const svar = json(400, { kode: 'skadevare_funnet', melding: 'Det ble funnet skadevare i vedlegget.' });
+
+        expect(await tolkInnsendingssvar(svar)).toEqual({
+            type: 'vedleggsfeil',
+            meldinger: ['Det ble funnet skadevare i vedlegget.'],
+        });
+    });
+
     test.each([
+        ['400 med ukjent kode', json(400, { kode: 'ukjent_kode', melding: 'Noe gikk galt' })],
+        ['400 med tom melding', json(400, { kode: 'ugyldige_vedlegg', melding: '   \n  ' })],
+        ['400 uten melding', json(400, { kode: 'ugyldige_vedlegg' })],
+        ['400 med ugyldig json', new Response('Bad Request', { status: 400 })],
+        ['400 med tom body', new Response('', { status: 400 })],
+        ['400 med null-body', json(400, null)],
         ['409 uten kjent kode', json(409, { error: 'noe annet' })],
         ['409 uten json', new Response('Conflict', { status: 409 })],
         ['500', new Response('Internal server error', { status: 500 })],

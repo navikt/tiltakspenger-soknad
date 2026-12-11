@@ -27,12 +27,14 @@ const AktivtSøknadssteg = ({ steg }: AktivtSøknadsstegProps) => {
     const [søknadsinnsendingInProgress, setSøknadsinnsendingInProgress] = React.useState(false);
     const [innsendingstidspunkt, setInnsendingstidspunkt] = React.useState<string>();
     const [avvistUtenEndringer, setAvvistUtenEndringer] = React.useState<{ mottatt: string }>();
+    const [vedleggsfeil, setVedleggsfeil] = React.useState<string[]>();
     const [forrigeSteg, setForrigeSteg] = React.useState(steg);
 
-    // Feilmeldingen om at søknaden ble avvist gjelder bare innsendingen bruker nettopp gjorde, og fjernes når bruker går til et annet steg.
+    // Feilmeldinger fra en avvist innsending gjelder bare innsendingen bruker nettopp gjorde, og fjernes når bruker går til et annet steg.
     if (steg !== forrigeSteg) {
         setForrigeSteg(steg);
         setAvvistUtenEndringer(undefined);
+        setVedleggsfeil(undefined);
     }
 
     function gåVidereFraTiltak() {
@@ -63,6 +65,7 @@ const AktivtSøknadssteg = ({ steg }: AktivtSøknadsstegProps) => {
         try {
             setSøknadsinnsendingInProgress(true);
             setAvvistUtenEndringer(undefined);
+            setVedleggsfeil(undefined);
             const resultat = await tolkInnsendingssvar(await postSøknadMultipart(formData));
             switch (resultat.type) {
                 case 'mottatt':
@@ -71,6 +74,9 @@ const AktivtSøknadssteg = ({ steg }: AktivtSøknadsstegProps) => {
                 case 'utenEndringer':
                     setSøknadsinnsendingInProgress(false);
                     return setAvvistUtenEndringer({ mottatt: resultat.mottatt });
+                case 'vedleggsfeil':
+                    setSøknadsinnsendingInProgress(false);
+                    return setVedleggsfeil(resultat.meldinger);
                 case 'feil':
                     return navigateToError();
             }
@@ -171,6 +177,7 @@ const AktivtSøknadssteg = ({ steg }: AktivtSøknadsstegProps) => {
                     onGoToPreviousStep={goBack}
                     søknadsinnsendingInProgress={søknadsinnsendingInProgress}
                     avvistUtenEndringer={avvistUtenEndringer}
+                    vedleggsfeil={vedleggsfeil}
                     onCompleted={sendInnSøknad}
                 />
             );

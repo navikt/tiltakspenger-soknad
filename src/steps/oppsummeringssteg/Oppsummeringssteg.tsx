@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { Accordion, Alert, BodyLong, Button, Heading } from '@navikt/ds-react';
+import { Accordion, Button } from '@navikt/ds-react';
 import Step from '@/components/step/Step';
 import Oppsummeringsfelt from '@/components/oppsummeringsfelt/Oppsummeringsfelt';
 import { formatPeriode } from '@/utils/formatPeriode';
@@ -18,8 +18,8 @@ import BarnetilleggSvar from '@/components/barnetillegg/BarnetilleggSvar';
 import { InnsendteSvar } from '@/types/InnsendteSvar';
 import { endredeSvar, oppsummerSvar, Svarfelt, SVARFELT_NAVN } from '@/utils/svaroppsummering';
 import { useForrigeSøknad } from '@/components/forrige-svar/useForrigeSøknad';
-import EttersendOpplysninger from '@/components/ettersending/EttersendOpplysninger';
-import { dateStrWithMonthNameAndHourMinute } from '@/utils/formatDate';
+import Innsendingsfeil from './Innsendingsfeil';
+import ForrigeSøknadVarsel from './ForrigeSøknadVarsel';
 
 interface OppsummeringsstegProps {
     title: string;
@@ -29,6 +29,8 @@ interface OppsummeringsstegProps {
     søknadsinnsendingInProgress: boolean;
     /** Satt når backenden avviste søknaden fordi svarene er de samme som i en søknad vi allerede har mottatt. */
     avvistUtenEndringer?: { mottatt: string };
+    /** Satt når backenden avviste søknaden fordi ett eller flere vedlegg ikke kunne godtas. */
+    vedleggsfeil?: string[];
 }
 
 function harBekreftetAlleOpplysningerValidator(verdi: boolean) {
@@ -42,6 +44,7 @@ export default function Oppsummeringssteg({
     onCompleted,
     søknadsinnsendingInProgress,
     avvistUtenEndringer,
+    vedleggsfeil,
 }: OppsummeringsstegProps) {
     const { getValues } = useFormContext();
     const { personalia, valgtTiltak } = useContext(UtfyllingContext);
@@ -92,22 +95,14 @@ export default function Oppsummeringssteg({
             onCompleted={onCompleted}
             submitSectionRenderer={() => (
                 <>
-                    {avvistUtenEndringer && (
-                        <Alert variant="error" role="alert" style={{ marginTop: '4rem' }}>
-                            <Heading size="small" level="2" spacing>
-                                Søknaden ble ikke sendt inn
-                            </Heading>
-                            <BodyLong spacing>
-                                Svarene dine er de samme som i søknaden vi mottok{' '}
-                                {dateStrWithMonthNameAndHourMinute(avvistUtenEndringer.mottatt)}. Vil du sende en ny
-                                søknad, må du endre svarene som ikke lenger stemmer.
-                            </BodyLong>
-                            <EttersendOpplysninger />
-                        </Alert>
-                    )}
+                    <Innsendingsfeil avvistUtenEndringer={avvistUtenEndringer} vedleggsfeil={vedleggsfeil} />
                     <div
                         className={stepStyles.step__buttonsection}
-                        style={avvistUtenEndringer ? { marginTop: '2rem' } : undefined}
+                        style={
+                            avvistUtenEndringer || (vedleggsfeil && vedleggsfeil.length > 0)
+                                ? { marginTop: '2rem' }
+                                : undefined
+                        }
                     >
                         <Button
                             type="button"
@@ -131,24 +126,12 @@ export default function Oppsummeringssteg({
             )}
             guide='Her kan du se over at alt er riktig før du sender inn søknaden din. Om du trenger å gjøre endringer, kan du kikke deg tilbake i søknaden. Trykk på knappen "Forrige steg" nederst på siden.'
         >
-            {ingenEndringer && (
-                <Alert variant="warning" style={{ marginTop: '2rem' }}>
-                    <Heading size="small" level="2" spacing>
-                        Du har ikke endret noen svar
-                    </Heading>
-                    <BodyLong spacing>
-                        Svarene dine er de samme som i søknaden vi mottok{' '}
-                        {dateStrWithMonthNameAndHourMinute(forrige.søknad.mottatt)}. Vi tar ikke imot en ny søknad med
-                        de samme svarene. Gå tilbake og endre svarene som ikke lenger stemmer.
-                    </BodyLong>
-                    <EttersendOpplysninger />
-                </Alert>
-            )}
-            {forrige && endret.length > 0 && (
-                <Alert variant="info" style={{ marginTop: '2rem' }}>
-                    Svar som er endret siden søknaden vi mottok{' '}
-                    {dateStrWithMonthNameAndHourMinute(forrige.søknad.mottatt)} er merket med «Endret».
-                </Alert>
+            {forrige && (
+                <ForrigeSøknadVarsel
+                    mottatt={forrige.søknad.mottatt}
+                    ingenEndringer={ingenEndringer}
+                    harEndringer={endret.length > 0}
+                />
             )}
             <Accordion style={{ marginTop: '2rem' }}>
                 <Accordion.Item defaultOpen>

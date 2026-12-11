@@ -43,7 +43,7 @@ const TRULTE: Barn = {
 const personaliaUtenBarn: Personalia = {
     fornavn: 'Test',
     etternavn: 'Testesen',
-    fødselsnummer: '01019012345',
+    fødselsnummer: '123',
     harFylt18År: true,
 };
 

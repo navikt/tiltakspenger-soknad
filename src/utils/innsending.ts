@@ -2,7 +2,7 @@ import Søknad from '@/types/Søknad';
 import { Personalia } from '@/types/Personalia';
 import { Tiltak } from '@/types/Tiltak';
 import toSøknadJson from '@/utils/toSøknadJson';
-import SøknadResponse, { SøknadUtenEndringerResponse } from '@/types/SøknadResponse';
+import SøknadResponse, { SøknadUtenEndringerResponse, SøknadVedleggsfeilResponse } from '@/types/SøknadResponse';
 
 export function lagFormDataForInnsending(søknad: Søknad, personalia: Personalia, valgtTiltak: Tiltak): FormData {
     const søknadJson = toSøknadJson(søknad.svar, personalia.barn, valgtTiltak);
@@ -31,12 +31,41 @@ export function postSøknadMultipart(formData: FormData) {
 }
 
 export type Innsendingsresultat =
-    { type: 'mottatt'; innsendingstidspunkt: string } | { type: 'utenEndringer'; mottatt: string } | { type: 'feil' };
+    | { type: 'mottatt'; innsendingstidspunkt: string }
+    | { type: 'utenEndringer'; mottatt: string }
+    | { type: 'vedleggsfeil'; meldinger: string[] }
+    | { type: 'feil' };
+
+const VEDLEGGSFEIL_KODER: ReadonlyArray<SøknadVedleggsfeilResponse['kode']> = [
+    'ugyldige_vedlegg',
+    'skadevare_funnet',
+];
 
 export async function tolkInnsendingssvar(response: Response): Promise<Innsendingsresultat> {
     if (response.status === 201) {
         const { innsendingTidspunkt }: SøknadResponse = await response.json();
         return { type: 'mottatt', innsendingstidspunkt: innsendingTidspunkt };
+    }
+    if (response.status === 400) {
+        try {
+            const body: unknown = await response.json();
+            if (typeof body === 'object' && body !== null) {
+                const { kode, melding } = body as Partial<SøknadVedleggsfeilResponse>;
+                if (kode && VEDLEGGSFEIL_KODER.includes(kode) && typeof melding === 'string') {
+                    const meldinger = melding
+                        .split('\n')
+                        .map((linje) => linje.trim())
+                        .filter((linje) => linje.length > 0);
+                    const unikeMeldinger = [...new Set(meldinger)];
+                    if (unikeMeldinger.length > 0) {
+                        return { type: 'vedleggsfeil', meldinger: unikeMeldinger };
+                    }
+                }
+            }
+        } catch {
+            return { type: 'feil' };
+        }
+        return { type: 'feil' };
     }
     if (response.status === 409) {
         const body: Partial<SøknadUtenEndringerResponse> = await response.json().catch(() => ({}));

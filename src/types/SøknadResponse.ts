@@ -10,3 +10,9 @@ export interface SøknadUtenEndringerResponse {
     mottatt: string;
     melding: string;
 }
+
+/** Svaret med status 400 når ett eller flere vedlegg ikke kan godtas av soknad-api. */
+export interface SøknadVedleggsfeilResponse {
+    kode: 'ugyldige_vedlegg' | 'skadevare_funnet';
+    melding: string;
+}
