@@ -30,7 +30,7 @@
         "classnames": "2.5.1",
         "dayjs": "1.11.23",
         "jsonwebtoken": "9.0.3",
-        "next": "16.4.6",
+        "next": "16.5.0",
         "node-jose": "2.2.0",
         "pino": "10.4.0",
         "react": "19.3.1",
